@@ -1,12 +1,11 @@
-const router = require('express').Router();
+const express = require('express');
+const router = express.Router();
 const ctrl = require('../../controllers/sales/whatsapp.controller');
-const { requireRole } = require('../../middleware/auth.middleware');
-const router = require('./followup.routes');
+const { auth, requireRole } = require('../../middleware/auth.middleware');
 
+router.use(auth, requireRole('sales'));
 
-router.use(auth,requireRole('sales'));
-
-router.post('/reply',   ctrl.sendReply);
-router.get('/chat/:LeadId', ctrl.getChatHistory);
+router.post('/reply', ctrl.sendReply);
+router.get('/chat/:leadId', ctrl.getChatHistory);
 
 module.exports = router;
