@@ -1,10 +1,8 @@
 const axios = require('axios');
-const Lead  = require('../../models/Lead');
+const Lead = require('../../models/Lead');
 const { WhatsAppMessage, ActivityLog } = require('../../models');
 
-const WA_URL  = () => `${process.env.WHATSAPP_API_URL}/${process.env.WHATSAPP_PHONE_NUMBER_ID}`;
-const HEADERS = () => ({ Authorization: `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}`, 'Content-Type': 'application/json' });
-
+const GREEN_URL = () => `https://api.green-api.com/waInstance${process.env.GREEN_API_INSTANCE_ID}/sendMessage/${process.env.GREEN_API_TOKEN}`;
 
 exports.sendReply = async (req, res) => {
   try {
@@ -18,39 +16,35 @@ exports.sendReply = async (req, res) => {
     if (!lead.phone)
       return res.status(400).json({ success: false, message: 'Lead has no phone number' });
 
-    const response = await axios.post(`${WA_URL()}/messages`, {
-      messaging_product: 'whatsapp',
-      to:   lead.phone,
-      type: 'text',
-      text: { body: message }
-    }, { headers: HEADERS() });
+    const chatId = lead.phone + '@c.us';
 
-    const waId = response.data.messages[0].id;
+    const response = await axios.post(GREEN_URL(), {
+      chatId: chatId,
+      message: message
+    });
 
     await WhatsAppMessage.create({
-      leadId:      lead.id,
-      phone:       lead.phone,
-      direction:   'outbound',
+      leadId: lead.id,
+      phone: lead.phone,
+      direction: 'outbound',
       messageType: 'text',
-      content:     message,
-      waMessageId: waId,
-      status:      'sent'
+      content: message,
+      waMessageId: response.data.idMessage,
+      status: 'sent'
     });
 
     await ActivityLog.create({
-      leadId:      lead.id,
-      userId:      req.user.id,
-      action:      'whatsapp_sent',
-      description: `Manual WhatsApp reply sent to ${lead.phone}`
+      leadId: lead.id,
+      userId: req.user.id,
+      action: 'whatsapp_sent',
+      description: 'Manual WhatsApp reply sent to ' + lead.phone
     });
 
-    res.json({ success: true, message: 'WhatsApp message sent', waMessageId: waId });
+    res.json({ success: true, message: 'WhatsApp message sent', messageId: response.data.idMessage });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.response?.data?.error?.message || err.message });
+    res.status(500).json({ success: false, message: err.response?.data || err.message });
   }
 };
-
-
 
 exports.getChatHistory = async (req, res) => {
   try {
