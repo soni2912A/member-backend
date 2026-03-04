@@ -21,11 +21,18 @@ app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/sales/leads', require('./routes/sales/lead.routes'));
 app.use('/api/sales/followups', require('./routes/sales/followup.routes'));
 app.use('/api/sales/whatsapp', require('./routes/sales/whatsapp.routes'));
-// app.use('/api/marketing/leads', require('./routes/marketing/lead.routes'));
-// app.use('/api/marketing/campaigns', require('./routes/marketing/campaign.routes'));
-// app.use('/api/marketing/whatsapp', require('./routes/marketing/whatsapp.routes'));
-// app.use('/api/marketing/email', require('./routes/marketing/email.routes'));
-// app.use('/api/marketing/chatbot', require('./routes/marketing/chatbot.routes'));
+app.use('/api/marketing/leads', require('./routes/marketing/lead.routes'));
+app.use('/api/marketing/campaigns', require('./routes/marketing/campaign.routes'));
+app.use('/api/marketing/whatsapp', require('./routes/marketing/whatsapp.routes'));
+
+// ✅ DEBUG + EMAIL ROUTE
+app.use('/api/marketing/email', (req, res, next) => {
+  console.log('📧 EMAIL ROUTE HIT:', req.method, req.url);
+  next();
+});
+app.use('/api/marketing/email', require('./routes/marketing/email.routes'));
+
+app.use('/api/marketing/chatbot', require('./routes/marketing/chatbot.routes'));
 
 app.get('/health', (req, res) => {
   res.json({ status: 'OK', time: new Date() });
@@ -42,17 +49,18 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
-sequelize.authenticate()
-  .then(() => {
+const startServer = async () => {
+  try {
+    await sequelize.authenticate();
     console.log('Database connected successfully');
-    return sequelize.sync({ alter: true });
-  })
-  .then(() => {
+    await sequelize.sync();
     app.listen(PORT, () => {
       console.log('Server running on http://localhost:' + PORT);
     });
-  })
-  .catch((err) => {
+  } catch (err) {
     console.error('Database connection failed:', err.message);
     process.exit(1);
-  });
+  }
+};
+
+startServer();
