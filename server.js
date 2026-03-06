@@ -26,11 +26,15 @@ app.use('/api/marketing/campaigns', require('./routes/marketing/campaign.routes'
 app.use('/api/marketing/whatsapp', require('./routes/marketing/whatsapp.routes'));
 
 // ✅ DEBUG + EMAIL ROUTE
-app.use('/api/marketing/email', (req, res, next) => {
-  console.log('📧 EMAIL ROUTE HIT:', req.method, req.url);
-  next();
-});
+// app.use('/api/marketing/email', (req, res, next) => {
+//   console.log('📧 EMAIL ROUTE HIT:', req.method, req.url);
+//   next();
+// });
+
+
+// app.use('/api/marketing/email/send', require('./routes/marketing/email.routes'));
 app.use('/api/marketing/email', require('./routes/marketing/email.routes'));
+
 
 app.use('/api/marketing/chatbot', require('./routes/marketing/chatbot.routes'));
 
