@@ -45,9 +45,9 @@ exports.getLead = async (req, res) => {
     const lead = await Lead.findOne({
       where: { id: req.params.id, assignedTo: req.user.id },
       include: [
-        { model: LeadNote,    as: 'notes',      include: [{ model: User, as: 'author', attributes: ['id', 'name'] }] },
-        { model: FollowUp,    as: 'followUps',  order: [['scheduledAt', 'ASC']] },
-        { model: ActivityLog, as: 'activities', order: [['createdAt', 'DESC']], limit: 30 }
+        { model: LeadNote,    as: 'notes',      include: [{ model: User, as: 'author', attributes: ['id', 'name'] }], separate: true, order: [['createdAt', 'DESC']] },
+        { model: FollowUp,    as: 'followUps',  separate: true, order: [['scheduledAt', 'ASC']] },
+        { model: ActivityLog, as: 'activities', separate: true, order: [['createdAt', 'DESC']], limit: 30 }
       ]
     });
     if (!lead)

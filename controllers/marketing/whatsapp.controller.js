@@ -3,7 +3,14 @@ const { Op } = require('sequelize');
 const Lead = require('../../models/Lead');
 const { Campaign, CampaignRecipient } = require('../../models');
 
-const GREEN_URL = () => `https://api.green-api.com/waInstance${process.env.GREEN_API_INSTANCE_ID}/sendMessage/${process.env.GREEN_API_TOKEN}`;
+const GREEN_URL = () => {
+  const id    = (process.env.GREEN_API_INSTANCE_ID || '').trim();
+  const token = (process.env.GREEN_API_TOKEN || '').trim();
+  if (!id || !token) throw new Error('GREEN_API_INSTANCE_ID or GREEN_API_TOKEN is not set in .env');
+  return `https://api.green-api.com/waInstance${id}/sendMessage/${token}`;
+};
+// BUG FIX: strip leading '+' — Green API requires 919876543210@c.us, not +919876543210@c.us
+const formatChatId = (phone) => phone.toString().trim().replace(/^\+/, '') + '@c.us';
 
 exports.createCampaign = async (req, res) => {
   try {
@@ -102,7 +109,7 @@ const _processBulkSend = async (campaign, recipients) => {
   for (const r of recipients) {
     try {
       const response = await axios.post(GREEN_URL(), {
-        chatId: r.phone + '@c.us',
+        chatId: formatChatId(r.phone),
         message: campaign.body
       });
 
@@ -110,7 +117,11 @@ const _processBulkSend = async (campaign, recipients) => {
       sent++;
       await new Promise(resolve => setTimeout(resolve, 1000));
     } catch (err) {
-      await r.update({ status: 'failed', errorMsg: err.response?.data || err.message });
+      // BUG FIX: err.response?.data can be an object — must stringify or it saves "[object Object]"
+      const errMsg = typeof err.response?.data === 'object'
+        ? JSON.stringify(err.response.data)
+        : (err.response?.data || err.message);
+      await r.update({ status: 'failed', errorMsg: String(errMsg).slice(0, 500) });
       failed++;
     }
   }

@@ -164,7 +164,7 @@ exports.getSegment = async (req, res) => {
     });
     res.json({ success: true, data: leads, count: leads.length, segment: tag });
   } catch (err) {
-    res.status(500).son({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: err.message });
   }
 };
 
