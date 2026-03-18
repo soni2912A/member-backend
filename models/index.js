@@ -1,8 +1,10 @@
 const { DataTypes } = require('sequelize');
 const { sequelize } = require('../config/database');
-// WhatsAppMessage is defined in its own file to avoid duplicate model registration
+
+// WhatsAppMessage is defined in its own file
 const WhatsAppMessage = require('./WhatsAppMessage');
 
+// ── LeadNote ─────────────────────────────────────────────────
 const LeadNote = sequelize.define('LeadNote', {
   id:     { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true, allowNull: false },
   leadId: { type: DataTypes.INTEGER, allowNull: false },
@@ -10,6 +12,7 @@ const LeadNote = sequelize.define('LeadNote', {
   note:   { type: DataTypes.TEXT, allowNull: false }
 }, { tableName: 'lead_notes', timestamps: true });
 
+// ── ActivityLog ───────────────────────────────────────────────
 const ActivityLog = sequelize.define('ActivityLog', {
   id:          { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true, allowNull: false },
   leadId:      { type: DataTypes.INTEGER },
@@ -19,6 +22,7 @@ const ActivityLog = sequelize.define('ActivityLog', {
   metadata:    { type: DataTypes.TEXT }
 }, { tableName: 'activity_logs', updatedAt: false });
 
+// ── FollowUp ──────────────────────────────────────────────────
 const FollowUp = sequelize.define('FollowUp', {
   id:          { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true, allowNull: false },
   leadId:      { type: DataTypes.INTEGER, allowNull: false },
@@ -30,6 +34,7 @@ const FollowUp = sequelize.define('FollowUp', {
   completedAt: { type: DataTypes.DATE }
 }, { tableName: 'follow_ups', timestamps: true });
 
+// ── Campaign ──────────────────────────────────────────────────
 const Campaign = sequelize.define('Campaign', {
   id:           { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true, allowNull: false },
   name:         { type: DataTypes.STRING(150), allowNull: false },
@@ -48,6 +53,7 @@ const Campaign = sequelize.define('Campaign', {
   createdBy:    { type: DataTypes.INTEGER }
 }, { tableName: 'campaigns', timestamps: true });
 
+// ── CampaignRecipient ─────────────────────────────────────────
 const CampaignRecipient = sequelize.define('CampaignRecipient', {
   id:          { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true, allowNull: false },
   campaignId:  { type: DataTypes.INTEGER, allowNull: false },
@@ -60,6 +66,7 @@ const CampaignRecipient = sequelize.define('CampaignRecipient', {
   waMessageId: { type: DataTypes.STRING(100) }
 }, { tableName: 'campaign_recipients', timestamps: true });
 
+// ── EmailLog ──────────────────────────────────────────────────
 const EmailLog = sequelize.define('EmailLog', {
   id:         { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true, allowNull: false },
   leadId:     { type: DataTypes.INTEGER },
@@ -71,6 +78,7 @@ const EmailLog = sequelize.define('EmailLog', {
   campaignId: { type: DataTypes.INTEGER }
 }, { tableName: 'email_logs', timestamps: true });
 
+// ── ChatbotFlow ───────────────────────────────────────────────
 const ChatbotFlow = sequelize.define('ChatbotFlow', {
   id:       { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true, allowNull: false },
   keyword:  { type: DataTypes.STRING(100), allowNull: false },
@@ -80,4 +88,13 @@ const ChatbotFlow = sequelize.define('ChatbotFlow', {
   isActive: { type: DataTypes.BOOLEAN, defaultValue: true }
 }, { tableName: 'chatbot_flows', timestamps: true });
 
-module.exports = { LeadNote, ActivityLog, FollowUp, WhatsAppMessage, Campaign, CampaignRecipient, EmailLog, ChatbotFlow };
+module.exports = {
+  LeadNote,
+  ActivityLog,
+  FollowUp,
+  WhatsAppMessage,
+  Campaign,
+  CampaignRecipient,
+  EmailLog,
+  ChatbotFlow
+};
